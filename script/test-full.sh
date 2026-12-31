@@ -63,8 +63,8 @@ testexec(){
   # int
   assertexec '(def main ::int (fn [] (prn (/ 4 2))))' "2\\\n"
   assertexec '(def main ::int (fn [] (prn (/ 5 2))))' "2\\\n"
-  assertexec '(def main ::int (fn [] (prn (/ 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
-  assertexec '(def main ::int (fn [] (let [x ::int 0] (prn (/ 5 x)))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
+  asserterror '(def main ::int (fn [] (prn (/ 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
+  asserterror '(def main ::int (fn [] (let [x ::int 0] (prn (/ 5 x)))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
   assertexec '(def main ::int (fn [] (prn (/ 0 5))))' "0\\\n"
   # double
   assertexec '(def main ::int (fn [] (prn (/ 3.1 2.3))))' "1.34783\\\n"
@@ -74,7 +74,7 @@ testexec(){
   # int
   assertexec '(def main ::int (fn [] (prn (mod 20 5))))' "0\\\n"
   assertexec '(def main ::int (fn [] (prn (mod 17 5))))' "2\\\n"
-  assertexec '(def main ::int (fn [] (prn (mod 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
+  asserterror '(def main ::int (fn [] (prn (mod 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message lli: runtime error: divide by zero\\n\""
   # double
   assertexec '(def main ::int (fn [] (prn (mod 3.3 1.2))))' "0.9\\\n"
   assertexec '(def main ::int (fn [] (prn (mod 3.2 1.6))))' "0\\\n"
@@ -371,15 +371,15 @@ testexec(){
   echo "== internal ==="
   echo "==================="
   # error message
-  assertexec '(def main ::int (fn [] (let [x ::int 1] (let [y ::int (+ x 2)] (prn z)))))' "level=error msg=\"syntax error: undefined: z\""
-  assertexec '(def main ::int (fn [] (let [x ::int "hello"] (prn x))))' "level=error msg=\"syntax error: cannot use string type as x (int type)\""
-  assertexec '(def main ::int (fn [] (let [x ::bool "true"] (prn x))))' "level=error msg=\"syntax error: cannot use string type as x (bool type)\""
-  assertexec '(defschema Person {:name :: string :age :: int :isMale :: bool})(def main :: int (fn [] (let [node :: node {:age 20 :name "richard" :isMale true}] (prn (get node :name)) (prn (get node :age)) (prn (get node :isMale))))))' "level=error msg=\"syntax error: undefined type: node\""
-  assertexec '(def main ::int (fn [] (let [x ::int 1 x ::int 2] (prn x))))' "level=error msg=\"syntax error: cannot use x, already used\""
+  asserterror '(def main ::int (fn [] (let [x ::int 1] (let [y ::int (+ x 2)] (prn z)))))' "level=error msg=\"syntax error: undefined: z\""
+  asserterror '(def main ::int (fn [] (let [x ::int "hello"] (prn x))))' "level=error msg=\"syntax error: cannot use string type as x (int type)\""
+  asserterror '(def main ::int (fn [] (let [x ::bool "true"] (prn x))))' "level=error msg=\"syntax error: cannot use string type as x (bool type)\""
+  asserterror '(defschema Person {:name :: string :age :: int :isMale :: bool})(def main :: int (fn [] (let [node :: node {:age 20 :name "richard" :isMale true}] (prn (get node :name)) (prn (get node :age)) (prn (get node :isMale))))))' "level=error msg=\"syntax error: undefined type: node\""
+  asserterror '(def main ::int (fn [] (let [x ::int 1 x ::int 2] (prn x))))' "level=error msg=\"syntax error: cannot use x, already used\""
 }
 
 build-compiler
-testexec
+run-tests testexec
 summary
 
 exit $code

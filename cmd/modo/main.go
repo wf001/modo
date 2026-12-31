@@ -152,7 +152,7 @@ func (ctx *context) doRunExecutable(sourceText string) {
 	out, err, errMsg := util.RunCommand(ctx.executableFileName)
 	// TODO: it works, but correctly?
 	if err != nil {
-		log.Error("%s: fail to run: err %+v, message %+v", e.ERROR_RUNTINME, err, errMsg)
+		log.Panic("%s: fail to run: err %+v, message %+v", e.ERROR_RUNTINME, err, errMsg)
 	}
 	log.Info("successfully executed: %s", ctx.executableFileName)
 	fmt.Println(out)
@@ -171,6 +171,7 @@ func wrapException(fn func()) (err error) {
 		if logrus.GetLevel() != logrus.DebugLevel {
 			if r := recover(); r != nil {
 				log.Error("%s", r)
+				err = fmt.Errorf("%v", r)
 			}
 		}
 	}()
@@ -272,7 +273,7 @@ func (ctx *context) repl() {
 }
 
 func main() {
-	_ = wrapException(func() {
+	err := wrapException(func() {
 		cmd := kingpin.MustParse(app.Parse(os.Args[1:]))
 
 		setLogLevel()
@@ -320,4 +321,8 @@ func main() {
 		default:
 		}
 	})
+	// Exit here, not inside the closure, so that the deferred cleanup above has already run.
+	if err != nil {
+		os.Exit(1)
+	}
 }

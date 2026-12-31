@@ -24,7 +24,7 @@ testfile(){
 }
 
 build-compiler
-testfile
+run-tests testfile
 summary
 
 exit $code

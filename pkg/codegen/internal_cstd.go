@@ -62,9 +62,34 @@ func declareStrcmp(
 	internal.Cstd.Strcmp = memcpyFunc
 }
 
+func declareWrite(
+	module *ir.Module,
+	internal *mTypes.Internal,
+) {
+	internal.Cstd.Write = module.NewFunc(
+		"write",
+		types.I64,
+		ir.NewParam("fd", types.I32),
+		ir.NewParam("buf", types.I8Ptr),
+		ir.NewParam("count", types.I64),
+	)
+}
+func declareExit(
+	module *ir.Module,
+	internal *mTypes.Internal,
+) {
+	internal.Cstd.Exit = module.NewFunc(
+		"exit",
+		types.Void,
+		ir.NewParam("status", types.I32),
+	)
+}
+
 func declareCstd(ir *ir.Module, internal *mTypes.Internal) {
 	declarePrintf(ir, internal)
 	declareMalloc(ir, internal)
 	declareMemcpy(ir, internal)
 	declareStrcmp(ir, internal)
+	declareWrite(ir, internal)
+	declareExit(ir, internal)
 }

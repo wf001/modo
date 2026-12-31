@@ -35,6 +35,12 @@ type PreludeTypeProps struct {
 type Internal struct {
 	Cstd        *Cstd
 	GlobalConst *GlobalConst
+	Func        *InternalFunc
+}
+
+type InternalFunc struct {
+	Div *ir.Func
+	Mod *ir.Func
 }
 
 type Cstd struct {
@@ -42,6 +48,8 @@ type Cstd struct {
 	Malloc *ir.Func
 	Memcpy *ir.Func
 	Strcmp *ir.Func
+	Write  *ir.Func
+	Exit   *ir.Func
 }
 
 type GlobalConst struct {
@@ -56,6 +64,7 @@ type GlobalConst struct {
 	StringBracketOpen  *ir.Global
 	StringBracketClose *ir.Global
 	StringComma        *ir.Global
+	StringDivideByZero *ir.Global
 }
 
 type StructType struct {

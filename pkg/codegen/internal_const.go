@@ -3,6 +3,8 @@ package codegen
 import (
 	"github.com/llir/llvm/ir"
 	"github.com/llir/llvm/ir/constant"
+
+	"github.com/wf001/modo/pkg/error"
 	mTypes "github.com/wf001/modo/pkg/types"
 )
 
@@ -72,6 +74,12 @@ func declareInternalConst(ir *ir.Module, internal *mTypes.Internal) {
 		constant.NewCharArrayFromString(",\x00"),
 	)
 	globalConst.StringComma.Immutable = true
+
+	globalConst.StringDivideByZero = ir.NewGlobalDef(
+		"_constant.string.divide.by.zero",
+		constant.NewCharArrayFromString(error.ERROR_RUNTINME+": divide by zero\n"),
+	)
+	globalConst.StringDivideByZero.Immutable = true
 
 	internal.GlobalConst = globalConst
 }

@@ -33,7 +33,7 @@ func PreludeFMul(ctx *Context, node *mTypes.Node) value.Value {
 }
 
 func PreludeDiv(ctx *Context, node *mTypes.Node) value.Value {
-	return ctx.block.NewSDiv(node.IRValue, node.Next.IRValue)
+	return ctx.block.NewCall(ctx.internal.Func.Div, node.IRValue, node.Next.IRValue)
 }
 
 func PreludeFDiv(ctx *Context, node *mTypes.Node) value.Value {
@@ -41,7 +41,7 @@ func PreludeFDiv(ctx *Context, node *mTypes.Node) value.Value {
 }
 
 func PreludeMod(ctx *Context, node *mTypes.Node) value.Value {
-	return ctx.block.NewSRem(node.IRValue, node.Next.IRValue)
+	return ctx.block.NewCall(ctx.internal.Func.Mod, node.IRValue, node.Next.IRValue)
 }
 func PreludeFMod(ctx *Context, node *mTypes.Node) value.Value {
 	return ctx.block.NewFRem(node.IRValue, node.Next.IRValue)

@@ -63,16 +63,19 @@ testexec(){
   # int
   assertexec '(def main ::int (fn [] (prn (/ 4 2))))' "2\\\n"
   assertexec '(def main ::int (fn [] (prn (/ 5 2))))' "2\\\n"
-  assertexec '(def main ::int (fn [] (prn (/ 5 0))))' "0\\\n"
   assertexec '(def main ::int (fn [] (prn (/ 0 5))))' "0\\\n"
   # double
   assertexec '(def main ::int (fn [] (prn (/ 3.1 2.3))))' "1.34783\\\n"
   assertexec '(def main ::int (fn [] (prn (/ 1.0 10000000.0))))' "1e-07\\\n"
+  # division by zero
+  asserterror '(def main ::int (fn [] (prn (/ 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message runtime error: divide by zero\\n\""
+  asserterror '(def main ::int (fn [] (let [x ::int 0] (prn (/ 5 x)))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message runtime error: divide by zero\\n\""
 
   # modulo
   # int
   assertexec '(def main ::int (fn [] (prn (mod 20 5))))' "0\\\n"
   assertexec '(def main ::int (fn [] (prn (mod 17 5))))' "2\\\n"
+  asserterror '(def main ::int (fn [] (prn (mod 5 0))))' "level=error msg=\"runtime error: fail to run: err exit status 1, message runtime error: divide by zero\\n\""
   # double
   assertexec '(def main ::int (fn [] (prn (mod 3.3 1.2))))' "0.9\\\n"
   assertexec '(def main ::int (fn [] (prn (mod 3.2 1.6))))' "0\\\n"

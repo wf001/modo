@@ -1,0 +1,10 @@
+[book]
+title = "The modo Language Reference"
+description = "Reference for the modo programming language"
+authors = ["wf001"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/wf001/modo"
+edit-url-template = "https://github.com/wf001/modo/edit/dev/docs/{path}"

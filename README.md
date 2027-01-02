@@ -45,7 +45,7 @@ modo uses LLVM as its backend, enabling high-performance native code generation.
             (prn "Fizz")
             (if (= 0 (mod n buzz))
               (prn "Buzz")
-              (prn n))))))
+              (prn n)))))
       (fizzbuzz (+ 1 n) max))))
 
 (def main :: int
@@ -55,15 +55,68 @@ modo uses LLVM as its backend, enabling high-performance native code generation.
 ```
 
 ## 🛠️ Installation
-To install modo, follow these steps:
-(TBD)
+modo is tested on macOS (Apple Silicon) with LLVM 17. Other environments are untested.
+
+### 1. Install LLVM
+modo uses `lli` to run programs, and `llc` and `clang` to build executables. They must be in your `PATH`.
+
+``` sh
+brew install llvm@17
+export PATH="$(brew --prefix llvm@17)/bin:$PATH"
+```
+
+### 2. Install modo
+Download the binary for Apple Silicon:
+
+``` sh
+curl -LO https://github.com/wf001/modo/releases/download/v0.0.15/modo0.0.15.arm64-apple.tar.gz
+tar -xzf modo0.0.15.arm64-apple.tar.gz
+./modo/bin/modo --version
+```
+
+Or build it from source with Go 1.23.2 or later. This creates `modo` in the current directory:
+
+``` sh
+git clone https://github.com/wf001/modo.git
+cd modo
+make init
+make build
+./modo --version
+```
+
+Put the `modo` binary in a directory in your `PATH` to use the commands below.
+
+## 🚀 Usage
+Save the FizzBuzz example as `fizzbuzz.modo`.
+
+``` sh
+modo run fizzbuzz.modo                  # run a program
+modo build fizzbuzz.modo -o fizzbuzz    # build an executable
+modo repl                               # start an interactive session
+```
+
+If `modo build` fails with `library 'System' not found`, see [Getting started](docs/src/getting-started.md#if-the-build-cannot-find-the-library-system).
+
+## 🚧 Status
+modo is at an early stage, and the language can still change.
+
+- **Works:** `int`, `double`, `string`, `bool`, `nil`, vectors, schemas (`defschema`), functions, recursion, `let`, `if`, and built-in functions such as `prn`, `map`, `filter` and `reduce`
+- **Does not work yet:** comments, `cond`, `->`, `->>`, `pop` and empty vectors
+
+See [Current limitations](docs/src/limitations.md) for the full list.
 
 ## 📚 Documentation
-(TBD)
- 
+Read [the modo Language Reference](docs/src/SUMMARY.md).
+
+It is written with [mdBook](https://rust-lang.github.io/mdBook/). To read it in a browser, install mdBook and run:
+
+``` sh
+mdbook serve docs --open
+```
+
 ## 🤝 Contributing
 (TBD)
 
 ## 📄 License
-modo is provided under the MIT License.
+modo is provided under the [MIT License](LICENSE).
 

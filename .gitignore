@@ -8,3 +8,5 @@ sample/
 **/modo*
 !cmd/modo/
 cmd/modo/version-info.yaml
+
+docs/book/

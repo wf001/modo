@@ -2,9 +2,12 @@ package codegen
 
 import (
 	"github.com/llir/llvm/ir"
+	"github.com/llir/llvm/ir/constant"
 	"github.com/llir/llvm/ir/enum"
+	"github.com/llir/llvm/ir/types"
 	"github.com/llir/llvm/ir/value"
 
+	"github.com/wf001/modo/pkg/error"
 	mTypes "github.com/wf001/modo/pkg/types"
 )
 
@@ -32,7 +35,32 @@ func PreludeFMul(ctx *Context, node *mTypes.Node) value.Value {
 	return ctx.block.NewFMul(node.IRValue, node.Next.IRValue)
 }
 
+// The result of sdiv and srem is undefined in LLVM when the divisor is zero.
+// It is a function, not inline blocks, because genCondition expects its condition to stay in one block.
+func defineCheckDivisor(module *ir.Module, internal *mTypes.Internal) {
+	message := module.NewGlobalDef(
+		"_constant.string.divide.by.zero",
+		constant.NewCharArrayFromString(error.ERROR_RUNTINME+": divide by zero\x00"),
+	)
+	message.Immutable = true
+
+	divisor := ir.NewParam("divisor", types.I32)
+	fn := module.NewFunc("_check.divisor", types.Void, divisor)
+	entry := fn.NewBlock("entry")
+	zero := fn.NewBlock("zero")
+	nonZero := fn.NewBlock("non.zero")
+
+	entry.NewCondBr(entry.NewICmp(enum.IPredEQ, divisor, mTypes.I32zero), zero, nonZero)
+	messagePtr := zero.NewGetElementPtr(message.ContentType, message, mTypes.I32zero, mTypes.I32zero)
+	zero.NewCall(internal.Cstd.Errx, mTypes.I32one, messagePtr)
+	zero.NewUnreachable()
+	nonZero.NewRet(nil)
+
+	internal.CheckDivisor = fn
+}
+
 func PreludeDiv(ctx *Context, node *mTypes.Node) value.Value {
+	ctx.block.NewCall(ctx.internal.CheckDivisor, node.Next.IRValue)
 	return ctx.block.NewSDiv(node.IRValue, node.Next.IRValue)
 }
 
@@ -41,6 +69,7 @@ func PreludeFDiv(ctx *Context, node *mTypes.Node) value.Value {
 }
 
 func PreludeMod(ctx *Context, node *mTypes.Node) value.Value {
+	ctx.block.NewCall(ctx.internal.CheckDivisor, node.Next.IRValue)
 	return ctx.block.NewSRem(node.IRValue, node.Next.IRValue)
 }
 func PreludeFMod(ctx *Context, node *mTypes.Node) value.Value {

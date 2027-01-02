@@ -35,6 +35,8 @@ type PreludeTypeProps struct {
 type Internal struct {
 	Cstd        *Cstd
 	GlobalConst *GlobalConst
+	// stops the program when the given divisor is zero
+	CheckDivisor *ir.Func
 }
 
 type Cstd struct {
@@ -42,6 +44,7 @@ type Cstd struct {
 	Malloc *ir.Func
 	Memcpy *ir.Func
 	Strcmp *ir.Func
+	Errx   *ir.Func
 }
 
 type GlobalConst struct {

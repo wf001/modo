@@ -10,6 +10,7 @@ func declareInternal(ir *ir.Module, internal *mTypes.Internal) {
 
 	declareInternalConst(ir, internal)
 	declareCstd(ir, internal)
+	defineCheckDivisor(ir, internal)
 
 	log.DebugMessage("declared internal global constant variable")
 }

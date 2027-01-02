@@ -62,9 +62,26 @@ func declareStrcmp(
 	internal.Cstd.Strcmp = memcpyFunc
 }
 
+// errx prints the message to stderr and exits with the given status.
+func declareErrx(
+	module *ir.Module,
+	internal *mTypes.Internal,
+) {
+	errxFunc := module.NewFunc(
+		"errx",
+		types.Void,
+		ir.NewParam("status", types.I32),
+		ir.NewParam("format", types.I8Ptr),
+	)
+	errxFunc.Sig.Variadic = true
+
+	internal.Cstd.Errx = errxFunc
+}
+
 func declareCstd(ir *ir.Module, internal *mTypes.Internal) {
 	declarePrintf(ir, internal)
 	declareMalloc(ir, internal)
 	declareMemcpy(ir, internal)
 	declareStrcmp(ir, internal)
+	declareErrx(ir, internal)
 }
